@@ -1,0 +1,43 @@
+:root { --bg:#0f1220; --panel:#151932; --panel-2:#1a1f3d; --text:#e9ecf1; --muted:#aab1c6; --brand:#6aa8ff; --brand-2:#7c6aff; --accent:#22d3ee; --good:#22c55e; --warn:#f59e0b; --danger:#ef4444; --border:#2a2f55; --shadow:0 10px 25px rgba(0,0,0,.35); --radius:16px; }
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;background:radial-gradient(1200px 800px at 90% -10%,rgba(124,106,255,.15),transparent 60%),radial-gradient(800px 600px at -10% 110%,rgba(106,168,255,.12),transparent 60%),var(--bg);color:var(--text)}
+.app{display:grid;grid-template-rows:64px 1fr;min-height:100vh}
+header{display:grid;grid-template-columns:260px 1fr auto;gap:16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);backdrop-filter:blur(6px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.3px}
+.logo{width:34px;height:34px;border-radius:10px;display:grid;place-content:center;color:#fff;font-weight:900;background:conic-gradient(from 200deg at 60% 60%,var(--brand) 0 40%,var(--accent) 40% 70%,var(--brand-2) 70%);box-shadow:inset 0 0 10px rgba(255,255,255,.15),var(--shadow)}
+.searchbar{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--border);padding:10px 12px;border-radius:var(--radius);box-shadow: var(--shadow);}
+.searchbar input { all: unset; flex: 1; color: var(--text); font-size: 14px; }
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:linear-gradient(180deg,var(--panel),var(--panel-2));padding:10px 14px;border-radius:12px;color:var(--text);cursor:pointer;transition:.2s ease;box-shadow:var(--shadow)}
+.btn:hover{transform:translateY(-1px);border-color:#3a4180}
+.btn.primary{background:linear-gradient(180deg,rgba(106,168,255,.25),rgba(124,106,255,.25));border-color:#4051a6}
+.btn.ghost{background:transparent;box-shadow:none}
+.container{padding:32px;display:grid;gap:24px}
+.hero{display:grid;gap:18px;padding:28px;border:1px solid var(--border);border-radius:var(--radius);background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.00));box-shadow:var(--shadow)}
+.hero h1{margin:0;font-size:28px}
+.hero p{margin:0;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--border);border-radius:14px;padding:16px;display:grid;gap:8px;box-shadow:var(--shadow)}
+.card h1{margin:0 0 6px 0;font-size:22px}
+.card h3{margin:0 0 6px 0;font-size:16px}
+.list{display:grid;gap:10px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px dashed #252a50;border-radius:12px}
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.00));border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 8px 0;font-size:20px}
+/* h2{margin:0 0 8px 0;font-size:20px} */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.stat{display:grid;gap:6px;border:1px solid var(--border);border-radius:12px;padding:16px;background:linear-gradient(180deg,var(--panel),var(--panel-2))}
+.accordion{display:grid;gap:10px}
+details{border:1px solid var(--border);border-radius:12px;padding:12px;background:linear-gradient(180deg,var(--panel),var(--panel-2))}
+summary{cursor:pointer;font-weight:600}
+.muted{color:var(--muted)}
+footer{padding:16px;color:var(--muted);text-align:center}
+/* login */
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--panel-2);color:var(--text)}
+/* Modal visuals for login modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:60}
+.modal{width:min(520px,92vw);background:var(--panel);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+.modal h3{margin-top:0}
+.modal .actions{display:flex;gap:10px;justify-content:flex-end}
+@media(max-width:720px){header{grid-template-columns:1fr;grid-auto-rows:auto;gap:10px}}

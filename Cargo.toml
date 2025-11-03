@@ -1,0 +1,27 @@
+[package]
+name = "soho-web-storage"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tide = "0.16"
+async-std = { version = "1.12", features = ["attributes"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+chrono = "0.4"
+askama = "0.12"
+askama_tide = "0.15"
+multer = "3"
+futures = "0.3"
+#futures-util = "0"
+#bytes = "0"
+
+[dependencies.regex]
+version = "1.11"
+default-features = false
+# to disable unicode feature; we use OsStr, and can encounter 8-bit legacy encodings
+features = ["std","perf"]
+#?,"regex-syntax/default"
+#feature `regex-syntax/default` in dependency `regex` is not allowed to contain slashes
+#If you want to enable features of a transitive dependency, the direct dependency needs to re-export those features from the `[features]` table.
+## regex default is = ["std","perf","unicode","regex-syntax/default"]

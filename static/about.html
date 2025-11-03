@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOHO File Storage • About</title>
+  <link href="/css/design.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand"><div class="logo">D</div><div>SOHO File Storage</div></div>
+      <div></div>
+      <div style="display:flex; gap:10px;">
+        <a class="btn" href="index.html">🏠 Home</a>
+        <a class="btn" href="help.html">❓ Help</a>
+        <a class="btn" href="login.html">🔐 Login</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="panel">
+        <h2>About</h2>
+        <p class="muted">SOHO File Storage allows uploading, downloading, and searching files</p>
+      </section>
+
+      <section class="grid">
+        <div class="stat">
+          <div style="font-size:28px;font-weight:800;">99.99%</div>
+          <div class="muted">Uptime</div>
+        </div>
+        <div class="stat">
+          <div style="font-size:28px;font-weight:800;">less than 1s</div>
+          <div class="muted">Search result delay</div>
+        </div>
+        <!-- TODO: maybe add more stats later -->
+      </section>
+
+      <section class="panel">
+        <h2>Team</h2>
+        <p class="muted">ПЗС-1 Власенко Микола Ігорович</p>
+      </section>
+
+      <footer>© <span id="yearA"></span> SOHO File Storage</footer>
+    </main>
+  </div>
+  <script>document.getElementById('yearA').textContent=new Date().getFullYear()</script>
+</body>
+</html>

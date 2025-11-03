@@ -1,0 +1,5 @@
+C:\Users\ADMIN\Desktop\Uni_Programming\Semester 9\РВІЖ\sohofm\target\debug\build\standback-cc7a5d2a9d90f8d0\build_script_build-cc7a5d2a9d90f8d0.d: C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\standback-0.2.17\build.rs
+
+C:\Users\ADMIN\Desktop\Uni_Programming\Semester 9\РВІЖ\sohofm\target\debug\build\standback-cc7a5d2a9d90f8d0\build_script_build-cc7a5d2a9d90f8d0.exe: C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\standback-0.2.17\build.rs
+
+C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\standback-0.2.17\build.rs:

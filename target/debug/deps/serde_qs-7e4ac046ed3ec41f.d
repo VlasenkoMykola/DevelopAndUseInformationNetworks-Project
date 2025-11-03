@@ -1,0 +1,11 @@
+C:\Users\ADMIN\Desktop\Uni_Programming\Semester 9\РВІЖ\sohofm\target\debug\deps\serde_qs-7e4ac046ed3ec41f.d: C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\lib.rs C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\de\mod.rs C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\de\parse.rs C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\error.rs C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\ser.rs
+
+C:\Users\ADMIN\Desktop\Uni_Programming\Semester 9\РВІЖ\sohofm\target\debug\deps\libserde_qs-7e4ac046ed3ec41f.rlib: C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\lib.rs C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\de\mod.rs C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\de\parse.rs C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\error.rs C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\ser.rs
+
+C:\Users\ADMIN\Desktop\Uni_Programming\Semester 9\РВІЖ\sohofm\target\debug\deps\libserde_qs-7e4ac046ed3ec41f.rmeta: C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\lib.rs C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\de\mod.rs C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\de\parse.rs C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\error.rs C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\ser.rs
+
+C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\lib.rs:
+C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\de\mod.rs:
+C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\de\parse.rs:
+C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\error.rs:
+C:\Users\ADMIN\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_qs-0.8.5\src\ser.rs:

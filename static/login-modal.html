@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOHO File Storage • Login (Modal)</title>
+  <link href="/css/design.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand"><div class="logo">D</div><div>SOHO File Storage</div></div>
+      <div></div>
+      <div style="display:flex; gap:10px;">
+        <a class="btn" href="index.html">🏠 Home</a>
+        <button class="btn primary" id="openLogin">🔐 Login</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <p>Click <strong>Login</strong> to open the modal-based sign-in form. This variant matches the modal system from your main app code.</p>
+    </main>
+  </div>
+
+  <!-- Modal Login Markup -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+      <h3 id="loginTitle">Sign in</h3>
+      <div style="display:grid;gap:12px">
+        <div>
+          <label for="mEmail">Email</label>
+          <input id="mEmail" type="email" placeholder="you@company.com" required />
+        </div>
+        <div>
+          <label for="mPass">Password</label>
+          <input id="mPass" type="password" placeholder="••••••••" required />
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button class="btn ghost" id="cancelLogin">Cancel</button>
+          <button class="btn primary" id="submitLogin">Sign in</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const openBtn = document.getElementById('openLogin');
+    const modal = document.getElementById('loginModal');
+    const cancelBtn = document.getElementById('cancelLogin');
+    const submitBtn = document.getElementById('submitLogin');
+
+    function openModal(){ modal.style.display='flex'; document.getElementById('mEmail').focus(); }
+    function closeModal(){ modal.style.display='none'; }
+
+    openBtn.addEventListener('click', openModal);
+    cancelBtn.addEventListener('click', closeModal);
+    submitBtn.addEventListener('click', ()=>{ alert('Static demo'); closeModal(); });
+
+    // Close on backdrop or Esc
+    modal.addEventListener('click', (e)=>{ if(e.target===modal) closeModal(); });
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeModal(); });
+  </script>
+</body>
+</html>

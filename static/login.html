@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOHO File Storage • Login</title>
+  <link href="/css/design.css" rel="stylesheet" type="text/css"/>
+  <style>
+    .login-container{display:grid;place-items:center;padding:32px}
+    /*
+    .card{width:min(460px,92vw);background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow);display:grid;gap:14px}
+    */
+    .oauth{display:grid;gap:10px}
+    .row{display:flex;gap:10px;justify-content:space-between;align-items:center}
+    a{color:var(--brand)} a:hover{text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand"><div class="logo">D</div><div>SOHO File Storage</div></div>
+      <div></div>
+      <div style="display:flex; gap:10px;">
+        <a class="btn" href="index.html">🏠 Home</a>
+        <a class="btn" href="help.html">❓ Help</a>
+        <a class="btn" href="about.html">ℹ️ About</a>
+      </div>
+    </header>
+
+    <main class="login-container">
+      <form class="card" onsubmit="event.preventDefault(); alert('Static demo');">
+        <h1>Welcome back</h1>
+        <div>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="you@company.com" required>
+        </div>
+        <div>
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" placeholder="••••••••" required>
+        </div>
+        <div class="row">
+          <label class="muted"><input type="checkbox" style="vertical-align:middle;margin-right:6px"> Remember me</label>
+          <a href="#">Forgot password?</a>
+        </div>
+        <button class="btn primary" type="submit">🔐 Sign in</button>
+        <div class="oauth">
+          <button class="btn" type="button">⚪ Continue with Google</button>
+        </div>
+        <div class="muted">Don’t have an account? <a href="#">Create one</a></div>
+      </form>
+    </main>
+  </div>
+</body>
+</html>

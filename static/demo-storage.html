@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOHO File Storage</title>
+  <style>
+    :root {
+      --bg: #0f1220;
+      --panel: #151932;
+      --panel-2: #1a1f3d;
+      --text: #e9ecf1;
+      --muted: #aab1c6;
+      --brand: #6aa8ff;
+      --brand-2: #7c6aff;
+      --accent: #22d3ee;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #2a2f55;
+      --shadow: 0 10px 25px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 800px at 90% -10%, rgba(124,106,255,.15), transparent 60%),
+                  radial-gradient(800px 600px at -10% 110%, rgba(106,168,255,.12), transparent 60%), var(--bg);
+      color: var(--text);
+    }
+    .app { display: grid; grid-template-rows: 64px 1fr; height: 100vh; }
+    header {
+      display: grid; grid-template-columns: 260px 1fr auto; gap: 16px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(6px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .3px; }
+    .logo { width: 34px; height: 34px; border-radius: 10px; display: grid; place-content: center; color: white; font-weight: 900;
+      background: conic-gradient(from 200deg at 60% 60%, var(--brand) 0 40%, var(--accent) 40% 70%, var(--brand-2) 70%);
+      box-shadow: inset 0 0 10px rgba(255,255,255,.15), var(--shadow);
+    }
+    .searchbar { display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--border); padding: 10px 12px; border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .searchbar input { all: unset; flex: 1; color: var(--text); font-size: 14px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border); background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      padding: 10px 14px; border-radius: 12px; color: var(--text); cursor: pointer; transition: .2s ease; box-shadow: var(--shadow);
+    }
+    .btn:hover { transform: translateY(-1px); border-color: #3a4180; }
+    .btn.primary { background: linear-gradient(180deg, rgba(106,168,255,.25), rgba(124,106,255,.25)); border-color: #4051a6; }
+    .btn.ghost { background: transparent; box-shadow: none; }
+
+    .layout { display: grid; grid-template-columns: 260px 1fr 320px; gap: 16px; padding: 16px; height: calc(100vh - 64px); }
+    aside, main, .details { background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.00)); border: 1px solid var(--border); border-radius: var(--radius); }
+    aside { padding: 12px; overflow: auto; }
+    .nav-group { margin-bottom: 12px; }
+    .nav-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; margin: 10px 8px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; color: var(--text); cursor: pointer; }
+    .nav-item:hover, .nav-item.active { background: rgba(124,106,255,.15); }
+
+    .folder-tree { margin-top: 8px; }
+    .tree-item { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
+    .tree-item:hover { background: rgba(255,255,255,.04); }
+    .twist { width: 14px; height: 14px; display: inline-grid; place-content: center; border: 1px solid var(--border); border-radius: 4px; font-size: 10px; color: var(--muted); }
+    .badge { font-size: 11px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); }
+
+    main { display: grid; grid-template-rows: auto auto 1fr; overflow: hidden; }
+    .crumbs, .toolbar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; }
+    .crumbs { border-bottom: 1px solid var(--border); }
+    .crumbs a { color: var(--muted); text-decoration: none; }
+    .crumbs a:hover { color: var(--text); }
+    .toolbar { justify-content: space-between; }
+
+    .view { overflow: auto; padding: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+    .card { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: grid; gap: 6px; cursor: pointer; transition: .15s ease; box-shadow: var(--shadow); }
+    .card:hover { transform: translateY(-2px); border-color: #3a4180; }
+    .row { display: grid; grid-template-columns: 32px 1fr 120px 100px 80px; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1px dashed #252a50; cursor: pointer; }
+    .row.header { position: sticky; top: 0; background: var(--panel); z-index: 1; border-bottom-style: solid; font-weight: 600; }
+    .row:hover { background: rgba(255,255,255,.03); }
+
+    .filetype { width: 32px; height: 32px; border-radius: 8px; display: grid; place-content: center; font-weight: 800; color: white; box-shadow: inset 0 0 8px rgba(255,255,255,.2); }
+    .ft-folder { background: linear-gradient(180deg, #4b63ff, #6a4bff); }
+    .ft-doc { background: linear-gradient(180deg, #10b981, #0ea5e9); }
+    .ft-sheet { background: linear-gradient(180deg, #22c55e, #16a34a); }
+    .ft-slide { background: linear-gradient(180deg, #f59e0b, #ef4444); }
+    .ft-pdf { background: linear-gradient(180deg, #ef4444, #dc2626); }
+    .ft-img { background: linear-gradient(180deg, #8b5cf6, #06b6d4); }
+    .ft-zip { background: linear-gradient(180deg, #64748b, #334155); }
+
+    .name { display: flex; align-items: center; gap: 8px; }
+    .name .star { color: #ffd54a; opacity: .6; }
+    .pill { font-size: 11px; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted) }
+
+    .details { padding: 12px; display: grid; grid-template-rows: auto auto 1fr; overflow: auto; }
+    .panel { background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02)); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .panel h4 { margin: 0 0 8px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .14em }
+    .meta { display: grid; grid-template-columns: 110px 1fr; gap: 6px; font-size: 13px }
+
+    .context-menu { position: fixed; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 6px; display: none; z-index: 50; }
+    .context-menu button { display: flex; gap: 10px; align-items: center; width: 220px; background: transparent; border: 0; color: var(--text); padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+    .context-menu button:hover { background: rgba(255,255,255,.06); }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 60; }
+    .modal { width: min(520px, 92vw); background: var(--panel); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); padding: 18px; }
+    .modal h3 { margin-top: 0; }
+    .modal .actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 220px 1fr; }
+      .details { display: none; }
+      header { grid-template-columns: 220px 1fr auto; }
+    }
+    @media (max-width: 720px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { display: none; }
+      header { grid-template-columns: 1fr; grid-auto-rows: auto; height: auto; gap: 10px; }
+      .searchbar { order: 3; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <div class="brand"><div class="logo">D</div><div>SOHO File Storage</div></div>
+      <div class="searchbar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input id="search" placeholder="Search files, folders, owners… (⌘/Ctrl + K)" />
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn primary" id="newBtn">➕ New</button>
+        <button class="btn" id="uploadBtn">⤴️ Upload</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside>
+        <div class="nav-group">
+          <div class="nav-item active" data-root="my-drive">📁 My Drive</div>
+          <div class="nav-item" data-root="shared">👥 Shared with me</div>
+          <div class="nav-item" data-root="starred">⭐ Starred</div>
+          <div class="nav-item" data-root="trash">🗑️ Trash</div>
+        </div>
+        <div class="nav-title">Folders</div>
+        <div id="folderTree" class="folder-tree"></div>
+      </aside>
+
+      <main>
+        <div class="crumbs" id="breadcrumbs"></div>
+        <div class="toolbar">
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="pill" id="resultCount">0 items</span>
+            <span class="pill" id="filterBadge" style="display:none;">Filtered</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn ghost" id="toggleView" title="Toggle view">🔳 Grid</button>
+            <select class="btn" id="sort">
+              <option value="name">Sort: Name</option>
+              <option value="modified">Sort: Last modified</option>
+              <option value="size">Sort: Size</option>
+              <option value="type">Sort: Type</option>
+            </select>
+            <button class="btn ghost" id="clearSearch" title="Clear search">✖︎ Clear</button>
+          </div>
+        </div>
+        <div class="view">
+          <div id="listHeader" class="row header" style="display:none;">
+            <div></div>
+            <div>Name</div>
+            <div>Owner</div>
+            <div>Modified</div>
+            <div>Size</div>
+          </div>
+          <div id="content" class="grid"></div>
+        </div>
+      </main>
+
+      <section class="details">
+        <div class="panel">
+          <h4>Details</h4>
+          <div id="detailsHeader" style="display:flex; align-items:center; gap:10px;">
+            <div class="filetype ft-folder">F</div>
+            <div>
+              <div id="detailsName" style="font-weight:700">—</div>
+              <div id="detailsPath" style="font-size:12px; color:var(--muted)">Select a file or folder</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <h4>Metadata</h4>
+          <div class="meta" id="meta">
+            <div>Type</div><div>—</div>
+            <div>Owner</div><div>—</div>
+            <div>Modified</div><div>—</div>
+            <div>Size</div><div>—</div>
+            <div>Tags</div><div>—</div>
+          </div>
+        </div>
+        <div class="panel">
+          <h4>Activity</h4>
+          <div id="activity" style="font-size:13px; color:var(--muted)">No recent activity.</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Context Menu -->
+    <div class="context-menu" id="ctx">
+      <button data-action="open">📂 Open</button>
+      <button data-action="rename">✏️ Rename</button>
+      <button data-action="star">⭐ Toggle star</button>
+      <button data-action="download">⬇️ Download</button>
+      <button data-action="trash">🗑️ Move to Trash</button>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-backdrop" id="modalBackdrop">
+      <div class="modal" role="dialog" aria-modal="true">
+        <h3 id="modalTitle">New</h3>
+        <div id="modalBody">
+          <label style="display:block; margin-bottom:8px; font-size:14px; color:var(--muted)">Name</label>
+          <input id="modalInput" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--panel-2); color:var(--text)" placeholder="Untitled" />
+        </div>
+        <div class="actions">
+          <button class="btn ghost" id="modalCancel">Cancel</button>
+          <button class="btn primary" id="modalOK">Create</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  // ---- Simple SOHO File Storage Frontend (no backend) ----
+  // Data model stored in memory with light localStorage persistence for stars, view, and recent activity.
+
+  const state = {
+    root: 'my-drive',      // my-drive | shared | starred | trash
+    view: localStorage.getItem('view') || 'grid', // grid | list
+    sort: localStorage.getItem('sort') || 'name',
+    path: [],              // array of folder IDs from root
+    search: '',
+    selected: null,        // {type:'file'|'folder', id}
+    stars: JSON.parse(localStorage.getItem('stars')||'[]'),
+    trash: JSON.parse(localStorage.getItem('trash')||'[]'),
+    activity: JSON.parse(localStorage.getItem('activity')||'[]'),
+  };
+
+  // Mock data: folders & files (IDs are simple strings)
+  const db = {
+    folders: {
+      root: { id:'root', name:'My Drive', parent:null, children:['proj','media','docs'], owner:'me', shared:false },
+      proj: { id:'proj', name:'Projects', parent:'root', children:['apollo','zephyr'], owner:'me', shared:true },
+      apollo: { id:'apollo', name:'Apollo Launch', parent:'proj', children:['design'], owner:'me', shared:true },
+      design: { id:'design', name:'Design', parent:'apollo', children:[], owner:'me', shared:false },
+      zephyr: { id:'zephyr', name:'Zephyr', parent:'proj', children:[], owner:'me', shared:false },
+      media: { id:'media', name:'Media', parent:'root', children:[], owner:'me', shared:false },
+      docs: { id:'docs', name:'Documents', parent:'root', children:[], owner:'me', shared:false },
+      sharedroot: { id:'sharedroot', name:'Shared with me', parent:null, children:['team'], owner:'others', shared:true },
+      team: { id:'team', name:'Team Handbooks', parent:'sharedroot', children:[], owner:'Design Team', shared:true },
+    },
+    files: {
+      f1: { id:'f1', name:'Roadmap Q4.md', ext:'doc', size: 42_000, folder:'apollo', owner:'Alex', modified:'2025-09-12T10:20:00Z' },
+      f2: { id:'f2', name:'Budget.xlsx', ext:'sheet', size: 380_000, folder:'apollo', owner:'Jordan', modified:'2025-10-01T08:05:00Z' },
+      f3: { id:'f3', name:'Deck.pptx', ext:'slide', size: 2_100_000, folder:'apollo', owner:'Sam', modified:'2025-10-15T14:10:00Z' },
+      f4: { id:'f4', name:'Design Spec.pdf', ext:'pdf', size: 980_000, folder:'design', owner:'Taylor', modified:'2025-09-22T11:00:00Z' },
+      f5: { id:'f5', name:'Logo.png', ext:'img', size: 240_000, folder:'media', owner:'Alex', modified:'2025-09-30T09:00:00Z' },
+      f6: { id:'f6', name:'Archive.zip', ext:'zip', size: 12_400_000, folder:'media', owner:'Alex', modified:'2025-08-02T12:00:00Z' },
+      f7: { id:'f7', name:'Notes.txt', ext:'doc', size: 9_200, folder:'docs', owner:'Me', modified:'2025-10-04T18:20:00Z' },
+      f8: { id:'f8', name:'Team Handbook.pdf', ext:'pdf', size: 1_400_000, folder:'team', owner:'Design Team', modified:'2025-06-12T07:00:00Z' },
+    }
+  };
+
+  // Utility helpers
+  const $ = (q, el=document) => el.querySelector(q);
+  const $$ = (q, el=document) => Array.from(el.querySelectorAll(q));
+  const fmtSize = bytes => {
+    if (bytes === 0 || bytes == null) return '—';
+    const units = ['B','KB','MB','GB','TB'];
+    const i = Math.floor(Math.log(bytes)/Math.log(1024));
+    return (bytes/Math.pow(1024,i)).toFixed(i?1:0) + ' ' + units[i];
+  };
+  const fmtDate = iso => new Date(iso).toLocaleString();
+  const isStarred = id => state.stars.includes(id);
+  const inTrash = id => state.trash.includes(id);
+  const save = () => {
+    localStorage.setItem('view', state.view);
+    localStorage.setItem('sort', state.sort);
+    localStorage.setItem('stars', JSON.stringify(state.stars));
+    localStorage.setItem('trash', JSON.stringify(state.trash));
+    localStorage.setItem('activity', JSON.stringify(state.activity.slice(-30)));
+  };
+
+  // Navigation helpers
+  function currentFolderId() {
+    if (state.root === 'shared') return 'sharedroot';
+    if (state.root === 'my-drive') return state.path[state.path.length-1] || 'root';
+    if (state.root === 'starred') return null; // special view
+    if (state.root === 'trash') return null;   // special view
+  }
+
+  function buildBreadcrumbs() {
+    const crumbs = [];
+    if (state.root === 'shared') {
+      crumbs.push({ id:'sharedroot', name:'Shared with me' });
+    } else if (state.root === 'my-drive') {
+      crumbs.push({ id:'root', name:'My Drive' });
+      let id = 'root';
+      for (const fid of state.path) {
+        id = fid;
+        crumbs.push({ id, name: db.folders[id].name });
+      }
+    } else if (state.root === 'starred') {
+      crumbs.push({ id:null, name:'Starred' });
+    } else if (state.root === 'trash') {
+      crumbs.push({ id:null, name:'Trash' });
+    }
+    return crumbs;
+  }
+
+  function listItems() {
+    let folders = [];
+    let files = [];
+
+    if (state.root === 'starred') {
+      // All starred items not trashed
+      const starredFolderIds = Object.values(db.folders).map(f=>f.id).filter(id=>isStarred(id) && !inTrash(id));
+      const starredFileIds = Object.values(db.files).map(f=>f.id).filter(id=>isStarred(id) && !inTrash(id));
+      folders = starredFolderIds.map(id=>db.folders[id]);
+      files = starredFileIds.map(id=>db.files[id]);
+    } else if (state.root === 'trash') {
+      const trashedFolderIds = Object.values(db.folders).map(f=>f.id).filter(inTrash);
+      const trashedFileIds = Object.values(db.files).map(f=>f.id).filter(inTrash);
+      folders = trashedFolderIds.map(id=>db.folders[id]);
+      files = trashedFileIds.map(id=>db.files[id]);
+    } else {
+      const fid = currentFolderId();
+      folders = Object.values(db.folders).filter(f=>f.parent===fid && !inTrash(f.id));
+      files = Object.values(db.files).filter(f=>f.folder===fid && !inTrash(f.id));
+    }
+
+    // Search filter
+    const q = state.search.trim().toLowerCase();
+    if (q) {
+      const match = it => it.name.toLowerCase().includes(q) || (it.owner||'').toLowerCase().includes(q);
+      folders = folders.filter(match);
+      files = files.filter(match);
+      $('#filterBadge').style.display = 'inline-block';
+    } else {
+      $('#filterBadge').style.display = 'none';
+    }
+
+    // Sorting
+    const cmp = {
+      name: (a,b)=> a.name.localeCompare(b.name),
+      modified: (a,b)=> new Date(b.modified||0) - new Date(a.modified||0),
+      size: (a,b)=> (b.size||0) - (a.size||0),
+      type: (a,b)=> (a.ext||'folder').localeCompare(b.ext||'folder')
+    }[state.sort];
+
+    folders.sort(cmp);
+    files.sort(cmp);
+
+    return { folders, files };
+  }
+
+  // Rendering
+  function renderBreadcrumbs() {
+    const bc = $('#breadcrumbs');
+    bc.innerHTML = '';
+    for (let i=0;i<buildBreadcrumbs().length;i++) {
+      const c = buildBreadcrumbs()[i];
+      if (i>0) bc.insertAdjacentHTML('beforeend', '<span style="color:var(--muted)">/</span>');
+      if (c.id) {
+        const a = document.createElement('a');
+        a.href = '#'; a.textContent = c.name; a.dataset.id = c.id;
+        a.onclick = (e)=>{ e.preventDefault(); if (c.id==='root'){ state.path=[]; } else {
+          const idx = state.path.indexOf(c.id);
+          state.path = state.path.slice(0, idx+1);
+        } renderAll(); };
+        bc.appendChild(a);
+      } else {
+        const span = document.createElement('span'); span.textContent = c.name; bc.appendChild(span);
+      }
+    }
+  }
+
+  function iconFor(extOrFolder) {
+    const div = document.createElement('div');
+    div.className = 'filetype ' + (
+      extOrFolder==='folder' ? 'ft-folder' :
+      extOrFolder==='doc' ? 'ft-doc' :
+      extOrFolder==='sheet' ? 'ft-sheet' :
+      extOrFolder==='slide' ? 'ft-slide' :
+      extOrFolder==='pdf' ? 'ft-pdf' :
+      extOrFolder==='img' ? 'ft-img' : 'ft-zip'
+    );
+    div.textContent = (extOrFolder==='folder' ? 'F' : extOrFolder.toUpperCase().slice(0,2));
+    return div;
+  }
+
+  function openFolder(id) {
+    if (state.root==='starred' || state.root==='trash') return;
+    state.path.push(id);
+    renderAll();
+  }
+
+  function selectItem(item) {
+    state.selected = item; renderDetails();
+  }
+
+  function renderGrid(items) {
+    const root = $('#content');
+    root.className = 'grid';
+    root.innerHTML = '';
+
+    const mkCard = (title, subtitle, icon, onOpen, id, starred) => {
+      const card = document.createElement('div'); card.className = 'card'; card.tabIndex = 0;
+      const head = document.createElement('div'); head.style.display = 'flex'; head.style.justifyContent = 'space-between';
+      const name = document.createElement('div'); name.className = 'name'; name.style.fontWeight = '600'; name.appendChild(icon);
+      const nameText = document.createElement('span'); nameText.textContent = title; name.appendChild(nameText);
+      const star = document.createElement('span'); star.className = 'star'; star.textContent = starred ? '⭐' : '☆'; star.title = 'Toggle star'; star.onclick = (e)=>{ e.stopPropagation(); toggleStar(id); };
+      head.appendChild(name); head.appendChild(star);
+      const sub = document.createElement('div'); sub.style.color = 'var(--muted)'; sub.style.fontSize = '12px'; sub.textContent = subtitle;
+      card.appendChild(head); card.appendChild(sub);
+      card.oncontextmenu = (e)=>openContext(e, id);
+      card.onclick = ()=> onOpen();
+      card.onfocus = ()=> selectItem(null);
+      root.appendChild(card);
+      return card;
+    }
+
+    for (const f of items.folders) {
+      const subtitle = (db.folders[f.id].children.length + Object.values(db.files).filter(x=>x.folder===f.id).length) + ' items';
+      const el = mkCard(f.name, subtitle, iconFor('folder'), ()=>openFolder(f.id), f.id, isStarred(f.id));
+      el.onmousemove = ()=> selectItem({type:'folder', id:f.id});
+    }
+
+    for (const f of items.files) {
+      const subtitle = `${f.owner} • ${fmtDate(f.modified)} • ${fmtSize(f.size)}`;
+      const el = mkCard(f.name, subtitle, iconFor(f.ext), ()=> selectItem({type:'file', id:f.id}), f.id, isStarred(f.id));
+      el.onmousemove = ()=> selectItem({type:'file', id:f.id});
+    }
+  }
+
+  function renderList(items) {
+    const root = $('#content');
+    root.className = '';
+    root.innerHTML = '';
+    $('#listHeader').style.display = 'grid';
+
+    const mkRow = (cols, id, starred, onOpen) => {
+      const row = document.createElement('div'); row.className = 'row'; row.tabIndex = 0; row.oncontextmenu = (e)=>openContext(e, id);
+      cols.forEach(c=>{ const d=document.createElement('div'); d.appendChild(c); row.appendChild(d); });
+      row.onclick = onOpen; root.appendChild(row); return row;
+    }
+
+    for (const f of items.folders) {
+      const name = document.createElement('div'); name.className='name'; name.appendChild(iconFor('folder'));
+      const text = document.createElement('span'); text.textContent = f.name; name.appendChild(text);
+      const star = document.createElement('span'); star.className='star'; star.textContent = isStarred(f.id)?'⭐':'☆'; star.onclick=(e)=>{e.stopPropagation(); toggleStar(f.id);} ; name.appendChild(star);
+      const row = mkRow([name, document.createTextNode(f.owner||'—'), document.createTextNode('—'), document.createTextNode('—')], f.id, isStarred(f.id), ()=>openFolder(f.id));
+      row.onmousemove = ()=> selectItem({type:'folder', id:f.id});
+    }
+
+    for (const f of items.files) {
+      const name = document.createElement('div'); name.className='name'; name.appendChild(iconFor(f.ext));
+      const text = document.createElement('span'); text.textContent = f.name; name.appendChild(text);
+      const star = document.createElement('span'); star.className='star'; star.textContent = isStarred(f.id)?'⭐':'☆'; star.onclick=(e)=>{e.stopPropagation(); toggleStar(f.id);} ; name.appendChild(star);
+      const row = mkRow([name, document.createTextNode(f.owner||'—'), document.createTextNode(fmtDate(f.modified)), document.createTextNode(fmtSize(f.size))], f.id, isStarred(f.id), ()=> selectItem({type:'file', id:f.id}));
+      row.onmousemove = ()=> selectItem({type:'file', id:f.id});
+    }
+  }
+
+  function renderDetails() {
+    const sel = state.selected;
+    const icon = $('#detailsHeader .filetype');
+    const name = $('#detailsName');
+    const path = $('#detailsPath');
+    const meta = $('#meta');
+    const activity = $('#activity');
+
+    if (!sel) {
+      icon.className = 'filetype ft-folder'; icon.textContent = 'F';
+      name.textContent = buildBreadcrumbs().slice(-1)[0]?.name || '—';
+      path.textContent = (buildBreadcrumbs().map(c=>c.name).join(' / '));
+      meta.innerHTML = '<div>Type</div><div>Folder</div><div>Owner</div><div>—</div><div>Modified</div><div>—</div><div>Size</div><div>—</div><div>Tags</div><div>—</div>';
+      activity.textContent = 'No recent activity.';
+      return;
+    }
+
+    if (sel.type==='folder') {
+      const f = db.folders[sel.id];
+      icon.className = 'filetype ft-folder'; icon.textContent = 'F';
+      name.textContent = f.name; path.textContent = buildPath(f.id);
+      meta.innerHTML = `
+        <div>Type</div><div>Folder</div>
+        <div>Owner</div><div>${f.owner||'—'}</div>
+        <div>Modified</div><div>—</div>
+        <div>Size</div><div>—</div>
+        <div>Tags</div><div>${isStarred(f.id)?'⭐ Starred':'—'}</div>`;
+      activity.textContent = recentActivityFor(sel.id) || 'No recent activity.';
+    } else {
+      const f = db.files[sel.id];
+      icon.className = 'filetype ' + ( 'ft-' + f.ext ); icon.textContent = f.ext.toUpperCase().slice(0,2);
+      name.textContent = f.name; path.textContent = buildPath(f.folder) + ' / ' + f.name;
+      meta.innerHTML = `
+        <div>Type</div><div>${f.ext.toUpperCase()}</div>
+        <div>Owner</div><div>${f.owner||'—'}</div>
+        <div>Modified</div><div>${fmtDate(f.modified)}</div>
+        <div>Size</div><div>${fmtSize(f.size)}</div>
+        <div>Tags</div><div>${isStarred(f.id)?'⭐ Starred':'—'}</div>`;
+      activity.textContent = recentActivityFor(sel.id) || 'No recent activity.';
+    }
+  }
+
+  function renderFolderTree() {
+    const tree = $('#folderTree');
+    tree.innerHTML = '';
+
+    function renderNode(fid, depth=0) {
+      const f = db.folders[fid];
+      const row = document.createElement('div'); row.className='tree-item';
+      const tw = document.createElement('div'); tw.className='twist'; tw.textContent = f.children.length? '›':'·';
+      const name = document.createElement('div'); name.textContent = f.name; name.style.paddingLeft = (depth*8)+'px';
+      const badge = document.createElement('div'); badge.className='badge'; badge.textContent = f.shared? 'Shared':'Private';
+      row.appendChild(tw); row.appendChild(name); row.appendChild(badge);
+      row.onclick = ()=>{ state.root='my-drive'; const idx = f.id==='root'? -1 : state.path.indexOf(f.id); state.path = (idx>=0? state.path.slice(0, idx+1) : findPath('root', f.id)); renderAll(); };
+      tree.appendChild(row);
+      for (const child of f.children) renderNode(child, depth+1);
+    }
+
+    renderNode('root');
+  }
+
+  function renderAll() {
+    // Update active nav
+    $$('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.root===state.root));
+
+    // Breadcrumbs
+    renderBreadcrumbs();
+
+    // Items
+    const items = listItems();
+    $('#resultCount').textContent = `${items.folders.length + items.files.length} items`;
+
+    $('#listHeader').style.display = state.view==='list' ? 'grid' : 'none';
+    $('#toggleView').textContent = state.view==='list' ? '🔳 Grid' : '📄 List';
+
+    if (state.view==='grid') renderGrid(items); else renderList(items);
+
+    // Folder tree
+    renderFolderTree();
+
+    // Details
+    renderDetails();
+  }
+
+  // Context menu & actions
+  function openContext(e, id) {
+    e.preventDefault();
+    const menu = $('#ctx');
+    menu.style.display = 'block';
+    menu.style.left = e.clientX + 'px';
+    menu.style.top = e.clientY + 'px';
+    menu.dataset.id = id;
+  }
+  function closeContext() { const menu=$('#ctx'); menu.style.display='none'; menu.dataset.id=''; }
+
+  function toggleStar(id) {
+    const set = new Set(state.stars);
+    set.has(id) ? set.delete(id) : set.add(id);
+    state.stars = Array.from(set); save(); renderAll();
+    logActivity(id, (isStarred(id)?'Starred':'Unstarred'));
+  }
+
+  function moveToTrash(id) {
+    if (!state.trash.includes(id)) state.trash.push(id);
+    save(); renderAll(); logActivity(id,'Moved to Trash');
+  }
+
+  function rename(id) {
+    openModal('Rename', 'Rename to…', 'Rename', async (value)=>{
+      if (!value.trim()) return;
+      if (db.files[id]) db.files[id].name = value.trim();
+      if (db.folders[id]) db.folders[id].name = value.trim();
+      renderAll(); logActivity(id,'Renamed');
+    }, (db.files[id]?.name || db.folders[id]?.name || 'Untitled'));
+  }
+
+  function download(id) {
+    // Fake download by generating a local text blob
+    const name = db.files[id]?.name || db.folders[id]?.name || 'file';
+    const blob = new Blob([`Fake download for: ${name}\nGenerated at ${new Date().toISOString()}`], {type:'text/plain'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name.replace(/\s+/g,'_') + '.txt'; a.click();
+    logActivity(id,'Downloaded');
+  }
+
+  function newFolder() {
+    openModal('New Folder', 'Folder name', 'Create', (value)=>{
+      const name = value.trim() || 'Untitled Folder';
+      const id = 'fld_'+Math.random().toString(36).slice(2,9);
+      const parent = currentFolderId();
+      db.folders[id] = { id, name, parent, children:[], owner:'me', shared:false };
+      db.folders[parent].children.push(id);
+      renderAll(); logActivity(id,'Created folder');
+    });
+  }
+
+  function upload() {
+    openModal('Upload (mock)', 'File name to pretend-upload', 'Upload', (value)=>{
+      const name = value.trim() || 'Uploaded.txt';
+      const id = 'f_'+Math.random().toString(36).slice(2,9);
+      const folder = currentFolderId();
+      db.files[id] = { id, name, ext: 'doc', size: Math.floor(Math.random()*1_000_000)+1_000, folder, owner:'Me', modified: new Date().toISOString() };
+      renderAll(); logActivity(id,'Uploaded');
+    });
+  }
+
+  function openModal(title, label, okText, onOk, preset='') {
+    $('#modalTitle').textContent = title;
+    $('#modalBody label').textContent = label;
+    $('#modalOK').textContent = okText;
+    $('#modalBackdrop').style.display = 'flex';
+    const input = $('#modalInput'); input.value = preset; input.focus(); input.select();
+    const ok = ()=>{ onOk && onOk(input.value); closeModal(); };
+    const cancel = ()=> closeModal();
+    $('#modalOK').onclick = ok; $('#modalCancel').onclick = cancel;
+    function onKey(e){ if(e.key==='Enter'){ok();} if(e.key==='Escape'){cancel();} }
+    input.onkeydown = onKey; document.onkeydown = onKey;
+  }
+  function closeModal(){ $('#modalBackdrop').style.display = 'none'; document.onkeydown = null; }
+
+  function buildPath(fid) {
+    const names = [];
+    let id = fid;
+    while (id) { const f = db.folders[id]; if (!f) break; names.push(f.name); id = f.parent; }
+    return names.reverse().join(' / ');
+  }
+
+  function findPath(fromId, toId) {
+    // naive DFS for demo
+    const path = [];
+    function walk(id) {
+      if (id===toId) return true;
+      const f = db.folders[id];
+      for (const c of f.children) { path.push(c); if (walk(c)) return true; path.pop(); }
+      return false;
+    }
+    walk(fromId);
+    return path;
+  }
+
+  function logActivity(id, action) {
+    state.activity.push({ id, action, at: new Date().toISOString() }); save(); renderDetails();
+  }
+  function recentActivityFor(id) {
+    const a = state.activity.filter(x=>x.id===id).slice(-5).reverse();
+    return a.map(x=> `${x.action} • ${new Date(x.at).toLocaleString()}`).join('\n');
+  }
+
+  // Event bindings
+  function bindEvents() {
+    $('#toggleView').onclick = ()=>{ state.view = state.view==='grid'?'list':'grid'; save(); renderAll(); };
+    $('#sort').value = state.sort; $('#sort').onchange = (e)=>{ state.sort = e.target.value; save(); renderAll(); };
+    $('#search').oninput = (e)=>{ state.search = e.target.value; renderAll(); };
+    $('#clearSearch').onclick = ()=>{ state.search=''; $('#search').value=''; renderAll(); };
+    $('#newBtn').onclick = newFolder; $('#uploadBtn').onclick = upload;
+
+    // Keyboard: Cmd/Ctrl+K to focus search
+    document.addEventListener('keydown', (e)=>{ if ((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); $('#search').focus(); } });
+
+    // Nav roots
+    $$('.nav-item').forEach(n=> n.onclick = ()=>{ state.root = n.dataset.root; state.path = []; renderAll(); });
+
+    // Close context menu on click elsewhere
+    document.addEventListener('click', ()=> closeContext());
+
+    // Context menu actions
+    $('#ctx').addEventListener('click', (e)=>{
+      const id = $('#ctx').dataset.id; if (!id) return; const action = e.target.closest('button')?.dataset.action; if(!action) return;
+      if (action==='star') toggleStar(id);
+      if (action==='trash') moveToTrash(id);
+      if (action==='rename') rename(id);
+      if (action==='download') download(id);
+      if (action==='open' && db.folders[id]) openFolder(id);
+      closeContext();
+    });
+  }
+
+  // Init
+  bindEvents();
+  renderAll();
+  </script>
+</body>
+</html>

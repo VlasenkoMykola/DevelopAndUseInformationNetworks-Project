@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOHO File Storage</title>
+  <link href="/css/design.css" rel="stylesheet" type="text/css"/>
+  <link href="/css/storage.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <div class="brand"><div class="logo">D</div><div>SOHO File Storage</div></div>
+      <div></div>
+      <div style="display:flex; gap:10px;">
+        <a class="btn" href="index.html">🏠 Home</a>
+        <a class="btn" href="help.html">❓ Help</a>
+        <a class="btn" href="login.html">🔐 Login</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside>
+        <div class="nav-group">
+          <div class="nav-item active" data-root="my-drive">📁 My Drive</div>
+          <div class="nav-item" data-root="starred">⭐ Starred</div>
+          <div class="nav-item" data-root="trash">🗑️ Trash</div>
+        </div>
+        <div class="nav-title">Folders</div>
+        <div id="folderTree" class="folder-tree"></div>
+      </aside>
+
+      <main>
+	<header>
+	  <div class="crumbs" id="breadcrumbs"></div>
+	  <div class="searchbar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input id="search" placeholder="Search files, folders, owners… (⌘/Ctrl + K)" />
+	  </div>
+	  <div style="display:flex; gap:10px;">
+            <button class="btn primary" id="newBtn">➕ New</button>
+            <button class="btn" id="uploadBtn">⤴️ Upload</button>
+	  </div>
+	</header>
+
+        <div class="toolbar">
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="pill" id="resultCount">0 items</span>
+            <span class="pill" id="filterBadge" style="display:none;">Filtered</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn ghost" id="toggleView" title="Toggle view">🔳 Grid</button>
+            <select class="btn" id="sort">
+              <option value="name">Sort: Name</option>
+              <option value="modified">Sort: Last modified</option>
+              <option value="size">Sort: Size</option>
+              <option value="type">Sort: Type</option>
+            </select>
+            <button class="btn ghost" id="clearSearch" title="Clear search">✖︎ Clear</button>
+          </div>
+        </div>
+        <div class="view">
+          <div id="listHeader" class="row header" style="display:none;">
+            <div></div>
+            <div>Name</div>
+            <div>Owner</div>
+            <div>Modified</div>
+            <div>Size</div>
+          </div>
+          <div id="content" class="grid"></div>
+        </div>
+      </main>
+
+      <section class="details">
+        <div class="panel">
+          <h4>Details</h4>
+          <div id="detailsHeader" style="display:flex; align-items:center; gap:10px;">
+            <div class="filetype ft-folder">F</div>
+            <div>
+              <div id="detailsName" style="font-weight:700">—</div>
+              <div id="detailsPath" style="font-size:12px; color:var(--muted)">Select a file or folder</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <h4>Metadata</h4>
+          <div class="meta" id="meta">
+            <div>Type</div><div>—</div>
+            <div>Owner</div><div>—</div>
+            <div>Modified</div><div>—</div>
+            <div>Size</div><div>—</div>
+            <div>Tags</div><div>—</div>
+          </div>
+        </div>
+        <div class="panel">
+          <h4>Activity</h4>
+          <div id="activity" style="font-size:13px; color:var(--muted)">No recent activity.</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Context Menu -->
+    <div class="context-menu" id="ctx">
+      <button data-action="open">📂 Open</button>
+      <button data-action="rename">✏️ Rename</button>
+      <button data-action="star">⭐ Toggle star</button>
+      <button data-action="download">⬇️ Download</button>
+      <button data-action="trash">🗑️ Move to Trash</button>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-backdrop" id="modalBackdrop">
+      <div class="modal" role="dialog" aria-modal="true">
+        <h3 id="modalTitle">New</h3>
+        <div id="modalBody">
+          <label style="display:block; margin-bottom:8px; font-size:14px; color:var(--muted)">Name</label>
+          <input id="modalInput" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--panel-2); color:var(--text)" placeholder="Untitled" />
+        </div>
+        <div class="actions">
+          <button class="btn ghost" id="modalCancel">Cancel</button>
+          <button class="btn primary" id="modalOK">Create</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modalBackdropMsg">
+      <div class="modal" role="dialog" aria-modal="true">
+        <h3 id="modalTitleMsg">Msg</h3>
+        <div id="modalBodyMsg">
+          <label style="display:block; margin-bottom:8px; font-size:14px; color:var(--muted)">Message</label>
+        </div>
+        <div class="actions">
+          <button class="btn ghost" id="modalCancelMsg">Cancel</button>
+          <button class="btn primary" id="modalOKMsg">OK</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modalBackdropUpload">
+      <div class="modal" role="dialog" aria-modal="true">
+        <h3 id="modalTitleUpload">Upload Form</h3>
+	<form action="/backend/upload" method="POST" enctype="multipart/form-data">
+          <div id="modalBodyUploadDir">
+            <input id="modalInputUploadDir" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--panel-2); color:var(--text)" name="dir" type="hidden" />
+          </div>
+          <br>
+          <div id="modalBodyUploadFile">
+            <label style="display:block; margin-bottom:8px; font-size:14px; color:var(--muted)">Choose file:</label>
+            <input type="file" id="modalInputUploadFile" name="file" required>
+          </div>
+          <br>
+	  <!-- <div><input type="submit" value="Submit"></div>-->
+          <div class="actions">
+            <button class="btn ghost" id="modalCancelUpload">Cancel</button>
+            <button class="btn primary" id="modalOKUpload">Submit</button>
+          </div>
+	</form>
+      </div>
+    </div>
+
+  </div>
+  <!-- script src="/js/mockdb.js"></script -->
+  <script src="/js/db.js"></script>
+  <script src="/js/helpers.js"></script>
+  <script src="/js/storage.js"></script>
+</body>
+</html>

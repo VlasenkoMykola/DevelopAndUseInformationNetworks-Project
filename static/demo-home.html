@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SOHO File Storage • Home</title>
+  <link href="/css/design.css" rel="stylesheet" type="text/css"/>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand"><div class="logo">D</div><div>SOHO File Storage</div></div>
+      <div></div>
+      <div style="display:flex; gap:10px;">
+        <a class="btn" href="help.html">❓ Help</a>
+        <a class="btn" href="about.html">ℹ️ About</a>
+        <a class="btn primary" href="login.html">🔐 Login</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <h1>All your files, beautifully organized</h1>
+        <p>Fast search, easy sharing, and a clean workspace that matches your file manager UI.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn primary" href="#">➕ New Folder</a>
+          <a class="btn" href="#">⤴️ Upload</a>
+          <a class="btn ghost" href="help.html">Learn the basics →</a>
+        </div>
+      </section>
+
+      <section class="cards">
+        <article class="card">
+          <h3>Quick Links</h3>
+          <div class="list">
+            <a class="row" href="#"><span>📁 My Drive</span><span class="muted">Open</span></a>
+            <a class="row" href="#"><span>👥 Shared with me</span><span class="muted">Open</span></a>
+            <a class="row" href="#"><span>⭐ Starred</span><span class="muted">Open</span></a>
+            <a class="row" href="#"><span>🗑️ Trash</span><span class="muted">Open</span></a>
+          </div>
+        </article>
+        <article class="card">
+          <h3>Recent Activity</h3>
+          <div class="list">
+            <div class="row"><span>📄 Design Spec.pdf</span><span class="muted">Edited 2h ago</span></div>
+            <div class="row"><span>🖼️ Logo.png</span><span class="muted">Uploaded yesterday</span></div>
+            <div class="row"><span>📦 Archive.zip</span><span class="muted">Downloaded</span></div>
+          </div>
+        </article>
+        <article class="card">
+          <h3>Tips</h3>
+          <p class="muted">Press ⌘/Ctrl + K to jump into search. Right-click files for quick actions.</p>
+        </article>
+      </section>
+      <footer>© <span id="year"></span> SOHO File Storage</footer>
+    </main>
+  </div>
+  <script>document.getElementById('year').textContent=new Date().getFullYear()</script>
+</body>
+</html>
+
